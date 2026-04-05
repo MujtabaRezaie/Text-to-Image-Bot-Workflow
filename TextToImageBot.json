@@ -1,0 +1,212 @@
+{
+  "name": "TextToImageBot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -272,
+        -16
+      ],
+      "id": "f807b61b-92ae-4d65-8516-2a698f2e3d9b",
+      "name": "Telegram Trigger",
+      "webhookId": "3145aef8-abda-435c-97da-10048c5e1090",
+      "credentials": {
+        "telegramApi": {
+          "id": "h4VbYQUWzG1jInU1",
+          "name": "TextToImage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "={{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        48,
+        96
+      ],
+      "id": "73c25724-4101-4e1e-912c-b0eb61c05f12",
+      "name": "Generate an image",
+      "credentials": {
+        "openAiApi": {
+          "id": "WiyUWMa8yuzAiV0v",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        96
+      ],
+      "id": "d3f7593d-e592-4100-960c-477b5c3be54a",
+      "name": "Send a photo message",
+      "webhookId": "819dbddc-67c6-4ada-b2a0-673edcadb1d9",
+      "credentials": {
+        "telegramApi": {
+          "id": "h4VbYQUWzG1jInU1",
+          "name": "TextToImage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "117340eb-3a93-4521-9861-efe5d6c26f7e"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a4311a4e-7cda-4afe-8cb8-1b1765185f35",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        -16
+      ],
+      "id": "2855072d-9c2b-4da1-8a86-922707f5e6ae",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "سلام\nبه ربات تولید عکس خوش آمدید.\nلطفا توضیحات تان را برای ما ارسال کنید تا عکس مورد نظر شما را درظرف چند ثانیه تولید نماییم.\n",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        -112
+      ],
+      "id": "bff099ee-aca4-4b29-951f-bbb66ac506c5",
+      "name": "Send a text message",
+      "webhookId": "0de18fb5-3d74-42e2-b321-22dd2c7ec764",
+      "credentials": {
+        "telegramApi": {
+          "id": "h4VbYQUWzG1jInU1",
+          "name": "TextToImage"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "40d97e3d-9581-4b9c-a0bc-e99dc843fbe9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "96eb09fe6782cb85dd9df890bfcc1afbee1ea59ff651852eaa1fbbc81af6d6b4"
+  },
+  "id": "9Bs4V3zEFQrQW3SN",
+  "tags": []
+}
